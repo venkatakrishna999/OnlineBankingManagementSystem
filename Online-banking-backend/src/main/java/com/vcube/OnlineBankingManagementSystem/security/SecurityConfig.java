@@ -1,4 +1,4 @@
-```java
+
 package com.vcube.OnlineBankingManagementSystem.security;
 
 import org.springframework.context.annotation.Bean;
@@ -89,4 +89,4 @@ public class SecurityConfig {
         return http.build();
     }
 }
-```
+

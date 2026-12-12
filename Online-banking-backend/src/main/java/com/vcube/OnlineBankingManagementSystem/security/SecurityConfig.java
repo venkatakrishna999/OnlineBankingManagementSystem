@@ -1,3 +1,4 @@
+```java
 package com.vcube.OnlineBankingManagementSystem.security;
 
 import org.springframework.context.annotation.Bean;
@@ -7,7 +8,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -19,60 +19,74 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    
-    // Authentication Manager
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration) throws Exception {
-
         return configuration.getAuthenticationManager();
     }
 
-    // Security Filter Chain
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
         http
-
-            // Disable CSRF
             .csrf(csrf -> csrf.disable())
-
-            // Enable CORS
             .cors(cors -> {})
-
-            // Stateless Session
             .sessionManagement(session -> session
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-
-            // API Authorization
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
             .authorizeHttpRequests(auth -> auth
 
-                    // Allow OPTIONS requests
-                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // Allow React frontend static files
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/favicon.svg",
+                    "/icons.svg",
+                    "/assets/**"
+                ).permitAll()
 
-                    // Public Authentication APIs
-                    .requestMatchers(
-                            "/api/auth/register",
-                            "/api/auth/login"
-                    ).permitAll()
+                // Allow OPTIONS requests
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                    // Admin APIs
-                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // Public authentication APIs
+                .requestMatchers(
+                    "/api/auth/register",
+                    "/api/auth/login"
+                ).permitAll()
 
-                    // Admin Loan Management APIs
-                    .requestMatchers("/api/loans/admin/**").hasRole("ADMIN")
+                // Admin APIs
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/loans/admin/**").hasRole("ADMIN")
 
-                    // All remaining APIs require authentication
-                    .anyRequest().authenticated()
+                // Customer APIs
+                .requestMatchers("/api/accounts/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/deposits/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/withdrawals/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/transfers/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/transactions/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/notifications/**").hasRole("CUSTOMER")
+
+                .requestMatchers(
+                    "/api/loans/apply",
+                    "/api/loans/my-loans"
+                ).hasRole("CUSTOMER")
+
+                // Profile APIs
+                .requestMatchers("/api/users/profile")
+                    .hasAnyRole("CUSTOMER", "ADMIN")
+
+                .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+
+                // All remaining requests require authentication
+                .anyRequest().authenticated()
             )
-
-            // JWT Authentication Filter
             .addFilterBefore(
-                    jwtAuthenticationFilter,
-                    UsernamePasswordAuthenticationFilter.class
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();
     }
 }
+```

@@ -1,4 +1,3 @@
-
 package com.vcube.OnlineBankingManagementSystem.security;
 
 import org.springframework.context.annotation.Bean;
@@ -33,54 +32,33 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(cors -> {})
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
             .authorizeHttpRequests(auth -> auth
 
-                // Allow React frontend static files
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                 .requestMatchers(
                     "/",
                     "/index.html",
-                    "/favicon.svg",
-                    "/icons.svg",
-                    "/assets/**"
+                    "/favicon.ico",
+                    "/assets/**",
+                    "/static/**",
+                    "/*.svg",
+                    "/*.ico"
                 ).permitAll()
 
-                // Allow OPTIONS requests
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
-                // Public authentication APIs
                 .requestMatchers(
                     "/api/auth/register",
                     "/api/auth/login"
                 ).permitAll()
 
-                // Admin APIs
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/loans/admin/**").hasRole("ADMIN")
 
-                // Customer APIs
-                .requestMatchers("/api/accounts/**").hasRole("CUSTOMER")
-                .requestMatchers("/api/deposits/**").hasRole("CUSTOMER")
-                .requestMatchers("/api/withdrawals/**").hasRole("CUSTOMER")
-                .requestMatchers("/api/transfers/**").hasRole("CUSTOMER")
-                .requestMatchers("/api/transactions/**").hasRole("CUSTOMER")
-                .requestMatchers("/api/notifications/**").hasRole("CUSTOMER")
-
-                .requestMatchers(
-                    "/api/loans/apply",
-                    "/api/loans/my-loans"
-                ).hasRole("CUSTOMER")
-
-                // Profile APIs
-                .requestMatchers("/api/users/profile")
-                    .hasAnyRole("CUSTOMER", "ADMIN")
-
-                .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
-
-                // All remaining requests require authentication
                 .anyRequest().authenticated()
             )
+
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class
@@ -89,4 +67,3 @@ public class SecurityConfig {
         return http.build();
     }
 }
-

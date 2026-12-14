@@ -1,4 +1,4 @@
-```dockerfile
+
 # Stage 1: Build Spring Boot application
 FROM maven:3.9.11-eclipse-temurin-25 AS build
 
@@ -19,4 +19,3 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 4444
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
-```
